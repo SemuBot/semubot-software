@@ -3,9 +3,6 @@ on:
   push:
     branches: [main]
   pull_request:
-permissions:
-  contents: read
-  packages: write
 jobs:
   build:
     runs-on: ubuntu-24.04
@@ -14,18 +11,10 @@ jobs:
         with:
           submodules: recursive
       - uses: docker/setup-buildx-action@v3
-      - uses: docker/login-action@v3
-        if: github.event_name == 'push'
-        with:
-          registry: ghcr.io
-          username: ${{ github.actor }}
-          password: ${{ secrets.GITHUB_TOKEN }}
       - uses: docker/build-push-action@v6
         with:
           context: .
           target: build
-          push: ${{ github.event_name == 'push' }}
-          tags: ghcr.io/semubot/semubot-software:main
           cache-from: type=gha,scope=build
           cache-to: type=gha,scope=build,mode=max
       - uses: docker/build-push-action@v6

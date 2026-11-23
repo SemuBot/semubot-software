@@ -15,7 +15,9 @@ jobs:
           repository: SemuBot/semubot-software
           submodules: recursive
           path: semubot-software
-      - run: rm -rf semubot-software/ros2_ws/src/${{ inputs.package }}
+      - run: |
+          rm -rf semubot-software/ros2_ws/src/${{ inputs.package }}
+          touch semubot-software/ros2_ws/src/micro_ros_agent/COLCON_IGNORE semubot-software/ros2_ws/src/micro_ros_msgs/COLCON_IGNORE
       - uses: actions/checkout@v4
         with:
           path: semubot-software/ros2_ws/src/${{ inputs.package }}
@@ -23,7 +25,7 @@ jobs:
           cd semubot-software/ros2_ws
           apt-get update
           rosdep update --rosdistro jazzy
-          rosdep install --from-paths src --ignore-src -r -y --rosdistro jazzy
+          rosdep install --from-paths $(colcon list --packages-up-to ${{ inputs.package }} --paths-only) --ignore-src -r -y --rosdistro jazzy --skip-keys rviz2
       - run: |
           cd semubot-software/ros2_ws
           . /opt/ros/jazzy/setup.sh
