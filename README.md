@@ -1,6 +1,6 @@
 # semubot-software
 
-All SemuBot software components as git submodules, pinned to known commits. Software counterpart of [semubot-mechanics](https://github.com/SemuBot/semubot-mechanics) and [semubot-electronics](https://github.com/SemuBot/semubot-electronics). The root is a colcon workspace.
+All SemuBot software components as git submodules, pinned to known commits. Software counterpart of [semubot-mechanics](https://github.com/SemuBot/semubot-mechanics) and [semubot-electronics](https://github.com/SemuBot/semubot-electronics). The colcon workspace is `ros2_ws/`; apps, firmware, deployment and docs sit next to it.
 
 ```
 semubot-software/
@@ -121,3 +121,47 @@ Interfaces outside ROS:
 | Webapp HTTP | phone or tablet → NUC `:8000` | `POST /api/robot/{move,chat,mode,emergency_stop}`, `GET /api/robot/status`; `move` takes −1..1 per axis, scaled by the profile; no authentication |
 | Speech backends | brain → NUC localhost | HTTP: whisper `:8081/inference`, llama `:8082`, TTS `:8001/v2`; overridable in `~/.config/semubot/brain.env` |
 | Battery sensor | Raspberry Pi 5 (V1) | INA260 on I2C bus 1, address 0x40 |
+
+## Adding a subsystem
+
+A subsystem is a new part of the robot: a sensor, a motor group, a screen, a program. It usually needs a ROS 2 package on one of the computers, and sometimes a microcontroller board with its own firmware. Follow the steps below so that the new part builds, tests, starts and updates like the rest.
+
+### A ROS 2 package
+
+1. **Create the repository.** Make a new repository in the SemuBot organisation and name it `semubot_<name>`. Create the package inside it. Write every library the package needs into `package.xml`. The robot and CI install those libraries with `rosdep`, so nothing is installed by hand.
+
+```bash
+ros2 pkg create --build-type ament_python --license MIT semubot_<name> --dependencies rclpy std_msgs
+```
+
+2. **Turn on CI.** Add the file `.github/workflows/ci.yml` with the content below. On every push and pull request, GitHub builds and tests your package inside this workspace, together with the other packages at their pinned versions. A broken build is visible before anything reaches the robot.
+
+```yaml
+name: ci
+on:
+  push:
+    branches: [main]
+  pull_request:
+jobs:
+  ros:
+    uses: SemuBot/semubot-software/.github/workflows/ros-package.yml@main
+    with:
+      package: semubot_<name>
+```
+
+3. **Add it to this workspace.** The workspace holds every package as a git submodule at a fixed commit (a "pin"). Add yours, build, and commit the pin. Add one row for the package in the tree at the top of this file.
+
+```bash
+git submodule add -b main https://github.com/SemuBot/semubot_<name>.git ros2_ws/src/semubot_<name>
+cd ros2_ws && rosdep install --from-paths src --ignore-src -r -y && colcon build --symlink-install
+```
+
+4. **Put the settings in the robot profile.** All settings of the robot live in one file per robot version: `semubot_bringup/config/profiles/<version>.yaml`. Add a section with the name of your node. A launch file gives the whole profile to the node with `parameters=[profile_file]`; see `ros2ctrl_microros.launch.py` for an example. A program that is not a ROS node reads its own section from the file named by the environment variable `SEMUBOT_PROFILE_FILE`.
+
+5. **Start it at boot.** Copy `deploy/semubot-brain.service` to `deploy/semubot-<name>.service` and change the command after `run.sh`. Add the unit name to the list of the right computer in `deploy/semubot`. The install script then installs and starts it.
+
+6. **Write down the interfaces, and test.** Every topic, service or action that another part of the robot uses gets a row in the tables above. Put tests in `test/`; CI runs them with `colcon test`, and a failing test fails the run.
+
+### A microcontroller board
+
+<TODO: Add MCU tutorials>

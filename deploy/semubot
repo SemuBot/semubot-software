@@ -31,8 +31,10 @@ install() {
     rosdep update --rosdistro jazzy
     (cd "$REPO/ros2_ws" && rosdep install --from-paths src --ignore-src -r -y --rosdistro jazzy && colcon build --symlink-install)
 
-    if [ "$SEMUBOT_MACHINE" = pi ] && ! cmp -s "$REPO/deploy/99-semubot-wheelbase.rules" /etc/udev/rules.d/99-semubot-wheelbase.rules; then
-        sudo cp "$REPO/deploy/99-semubot-wheelbase.rules" /etc/udev/rules.d/ && sudo udevadm control --reload && sudo udevadm trigger
+    if [ "$SEMUBOT_MACHINE" = pi ]; then
+        for r in "$REPO"/deploy/*.rules; do
+            cmp -s "$r" "/etc/udev/rules.d/$(basename "$r")" || { sudo cp "$r" /etc/udev/rules.d/ && sudo udevadm control --reload && sudo udevadm trigger; }
+        done
     fi
     if [ "$SEMUBOT_MACHINE" = nuc ]; then
         sudo apt-get install -y --no-install-recommends ros-jazzy-rosbridge-server sox python3-pip python3-tk python3-pil.imagetk python3-qrcode
