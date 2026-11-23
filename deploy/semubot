@@ -29,7 +29,7 @@ install() {
     sudo apt-get install -y --no-install-recommends ros-jazzy-rmw-cyclonedds-cpp python3-rosdep python3-colcon-common-extensions
     [ -d /etc/ros/rosdep/sources.list.d ] || sudo rosdep init
     rosdep update --rosdistro jazzy
-    (cd "$REPO/ros2_ws" && rosdep install --from-paths src --ignore-src -r -y --rosdistro jazzy && colcon build --symlink-install)
+    (cd "$REPO/ros2_ws" && rosdep install --from-paths src --ignore-src -r -y --rosdistro jazzy --skip-keys rviz2 && colcon build --symlink-install)
 
     if [ "$SEMUBOT_MACHINE" = pi ]; then
         for r in "$REPO"/deploy/*.rules; do
