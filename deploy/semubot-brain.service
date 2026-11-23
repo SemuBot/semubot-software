@@ -3,7 +3,7 @@ Description=SemuBot brain: speech in, LLM, speech out
 
 [Service]
 # deploy/semubot replaces REPO with the checkout path
-ExecStart=REPO/deploy/run.sh ros2 run semubot_brain llm_controller
+ExecStart=REPO/deploy/start-brain.sh
 Restart=on-failure
 RestartSec=3
 
