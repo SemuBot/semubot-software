@@ -1,0 +1,11 @@
+[Unit]
+Description=SemuBot voice: Pocket TTS behind the TartuNLP API
+
+[Service]
+# deploy/semubot replaces REPO with the checkout path
+ExecStart=REPO/deploy/start-tts.sh
+Restart=on-failure
+RestartSec=3
+
+[Install]
+WantedBy=default.target

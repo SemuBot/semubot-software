@@ -70,7 +70,7 @@ deploy/semubot update [REF]       # switch to a commit or tag (default origin/ma
 deploy/semubot rollback           # back to the commit the last update replaced
 ```
 
-Units are `semubot-drive` on the Pi; `semubot-rosbridge`, `semubot-brain`, `semubot-respeaker`, `semubot-eyes`, `semubot-webapp` and `semubot-chest-display` on the NUC. Every unit runs through `deploy/run.sh`, which loads the env file and points the apps at the robot profile in `semubot_bringup`. The speech backends (whisper, llama, TTS) are not part of this workspace yet.
+Units are `semubot-drive` on the Pi; `semubot-rosbridge`, `semubot-asr`, `semubot-tts`, `semubot-brain`, `semubot-respeaker`, `semubot-eyes`, `semubot-webapp` and `semubot-chest-display` on the NUC. Every unit runs through `deploy/run.sh`, which loads the env file and points the apps at the robot profile in `semubot_bringup`. `semubot-asr` and `semubot-tts` are the brain's own speech services (see `semubot_brain`'s README for the Python packages and model files they need; the paths go in `semubot.env`). The llama.cpp server and the TartuNLP voice container are not part of this workspace yet.
 
 Move a pin after a component repo changed:
 
