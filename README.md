@@ -62,7 +62,7 @@ colcon test-result --verbose
 
 VS Code with the Dev Containers extension opens the same image through `.devcontainer/`.
 
-On a robot computer (Ubuntu 24.04, ROS 2 Jazzy, user `semubot`), after the clone. The first run creates `~/.config/semubot/semubot.env`; set `SEMUBOT_MACHINE` there to `pi` (drive stack) or `nuc` (speech, face, webapp, chest display), `SEMUBOT_PROFILE` to the robot revision, and run again:
+On a robot computer (Ubuntu 24.04, ROS 2 Jazzy, user `semubot`), after the clone. The first run creates `~/.config/semubot/semubot.env`; set `SEMUBOT_MACHINE` there to `pi` (drive stack) or `nuc` (speech, face, webapp, chest display), `SEMUBOT_PROFILE` to the robot revision, `SEMUBOT_PLACE` to `hospital` on a robot that goes to the hospital (cloud mode refused), and run again:
 
 ```bash
 deploy/semubot install            # build, user units, udev rule, journal kept one month, start at boot
@@ -157,7 +157,7 @@ git submodule add -b main https://github.com/SemuBot/semubot_<name>.git ros2_ws/
 cd ros2_ws && rosdep install --from-paths src --ignore-src -r -y && colcon build --symlink-install
 ```
 
-4. **Put the settings in the robot profile.** All settings of the robot live in one file per robot version: `semubot_bringup/config/profiles/<version>.yaml`. Add a section with the name of your node. A launch file gives the whole profile to the node with `parameters=[profile_file]`; see `ros2ctrl_microros.launch.py` for an example. A program that is not a ROS node reads its own section from the file named by the environment variable `SEMUBOT_PROFILE_FILE`.
+4. **Put the settings in the robot profile.** All settings of the robot live in one file per robot version: `semubot_bringup/config/profiles/<version>.yaml`. Add a section with the name of your node. A launch file gives the whole profile to the node with `parameters=[profile_file]`; see `ros2ctrl_microros.launch.py` for an example. A program that is not a ROS node reads its own section from the file named by the environment variable `SEMUBOT_PROFILE_FILE`. A setting that depends on where the robot is used, not on its version, goes to a place overlay `config/places/<place>.yaml` with only the sections that differ; it is loaded after the profile (`SEMUBOT_PLACE_FILE`).
 
 5. **Start it at boot.** Copy `deploy/semubot-brain.service` to `deploy/semubot-<name>.service` and change the command after `run.sh`. Add the unit name to the list of the right computer in `deploy/semubot`. The install script then installs and starts it.
 
