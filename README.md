@@ -22,7 +22,7 @@ semubot-software/
 │   └── semubot_chest_display       chest touch screen: menus, speech settings, battery (Tkinter+rclpy)   [NUC]
 ├── firmware/                       microcontroller firmware
 │   └── wheelbase                   STM32F303 wheelbase: FreeRTOS, micro-ROS, DRV8353 (branch fw/ros2ctrl-microros) [STM32 board]
-├── deploy/                         install, update and roll back on a robot computer: units, udev rule, env
+├── deploy/                         install, update and roll back on a robot computer: units, udev rule, journal retention, env
 └── docs/
     └── operating-instructions      how to start, connect to and operate the robots: machines, IPs, services
     └── adr                         architecture decision records (0001: the speech stack, 0002: speech data and privacy)
@@ -65,7 +65,7 @@ VS Code with the Dev Containers extension opens the same image through `.devcont
 On a robot computer (Ubuntu 24.04, ROS 2 Jazzy, user `semubot`), after the clone. The first run creates `~/.config/semubot/semubot.env`; set `SEMUBOT_MACHINE` there to `pi` (drive stack) or `nuc` (speech, face, webapp, chest display), `SEMUBOT_PROFILE` to the robot revision, and run again:
 
 ```bash
-deploy/semubot install            # build, user units, udev rule, start at boot
+deploy/semubot install            # build, user units, udev rule, journal kept one month, start at boot
 deploy/semubot update [REF]       # switch to a commit or tag (default origin/main) and reinstall
 deploy/semubot rollback           # back to the commit the last update replaced
 ```

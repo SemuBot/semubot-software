@@ -31,6 +31,11 @@ install() {
     rosdep update --rosdistro jazzy
     (cd "$REPO/ros2_ws" && rosdep install --from-paths src --ignore-src -r -y --rosdistro jazzy --skip-keys rviz2 && colcon build --symlink-install)
 
+    if ! cmp -s "$REPO/deploy/journald-semubot.conf" /etc/systemd/journald.conf.d/semubot.conf; then
+        sudo mkdir -p /etc/systemd/journald.conf.d
+        sudo cp "$REPO/deploy/journald-semubot.conf" /etc/systemd/journald.conf.d/semubot.conf
+        sudo systemctl restart systemd-journald
+    fi
     if [ "$SEMUBOT_MACHINE" = pi ]; then
         for r in "$REPO"/deploy/*.rules; do
             cmp -s "$r" "/etc/udev/rules.d/$(basename "$r")" || { sudo cp "$r" /etc/udev/rules.d/ && sudo udevadm control --reload && sudo udevadm trigger; }
