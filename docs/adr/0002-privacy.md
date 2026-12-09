@@ -1,8 +1,9 @@
 # ADR 0002: speech data and privacy
 
-Status: **proposed** (2026-12-07). Written from the brain's code and README as they are on
-`main` after PR #4 and in PR #5; the hospital setting is described from the thesis constraints,
-not from an agreement with the partner, which does not exist yet.
+Status: **accepted** (2026-12-09; proposed 2026-12-07). Written from the brain's code and README
+as they are on `main` after PR #4 and in PR #5; the hospital setting is described from the thesis
+constraints, not from an agreement with the partner, which does not exist yet. The changes under
+Consequences are on `main` since 2026-12-09.
 
 ## Context
 
@@ -70,16 +71,22 @@ robot's network must therefore be its own (hotspot or a lab network), never a pu
 ### P5. The hospital setting
 
 For the hospital partner, before the first visit: cloud mode disabled in the profile (not only
-switched off), the conversation text logging off, the robot on its own network, a written note
-for the staff in Estonian saying what the robot keeps (nothing of what the child said), and the
-ethics path for any recording the thesis might want (none planned). Children's audio is used for
-measurements only after that path exists, and then only with the hospital's and parents' consent.
+switched off; `SEMUBOT_PLACE=hospital` loads `config/places/hospital.yaml` from `semubot_bringup`
+after the robot profile, and that file sets `cloud_enabled: false`), the conversation text
+logging off, the robot on its own network, a written note for the staff in Estonian saying what
+the robot keeps (nothing of what the child said), and the ethics path for any recording the
+thesis might want (none planned). Children's audio is used for measurements only after that path
+exists, and then only with the hospital's and parents' consent.
 
 ## Consequences
 
 - Two small code changes in `semubot_brain`: the two text log lines move to debug level; a
-  profile key disables cloud mode for the hospital profile. Both are a short PR.
-- One deploy change: `MaxRetentionSec` in the journal configuration of the robot computers.
+  profile key disables cloud mode for the hospital profile. Done in semubot_brain PR #6.
+- A place overlay in `semubot_bringup` that sets the key for the hospital, loaded by
+  `deploy/start-brain.sh` after the profile when `SEMUBOT_PLACE` is set. Done in semubot_bringup
+  PR #8 and here in 45523aa.
+- One deploy change: `MaxRetentionSec` in the journal configuration of the robot computers. Done
+  here in 1b9ff50.
 - The webapp and chest display keep working; they never had a record.
 - Nothing changes for the measurements already made: they use public and synthetic audio.
 
