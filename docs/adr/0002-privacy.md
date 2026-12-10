@@ -1,13 +1,14 @@
 # ADR 0002: speech data and privacy
 
 Status: **accepted** (2026-12-09; proposed 2026-12-07). Written from the brain's code and README
-as they are on `main` after PR #4 and in PR #5; the hospital setting is described from the thesis
-constraints, not from an agreement with the partner, which does not exist yet. The changes under
-Consequences are on `main` since 2026-12-09.
+as they are on `main` after PR #4 and in PR #5; the per-place settings are described from the
+thesis constraints, not from an agreement with any host, which does not exist yet. The changes
+under Consequences are on `main` since 2026-12-09.
 
 ## Context
 
-SemuBot talks with children, among others in a children's hospital and at fairs. The speech loop
+SemuBot talks with children and adults at fairs, in schools, in the lab and in a children's
+hospital. The speech loop
 records audio from the microphone array, turns it into text, sends the text to a language model
 and speaks the reply. The language model can run on the robot (`local` mode) or at a cloud
 provider (`cloud` mode: Claude or OpenAI). Nobody had written down what the robot keeps, what
@@ -43,9 +44,10 @@ added that does, except a test recording made on purpose with the consent of the
 ### P2. Local mode is the default; cloud mode is a deliberate, visible exception
 
 The robot starts in `manual` mode and the operator chooses. `cloud` mode may only be switched on
-by the operator, is shown on the chest display, and is **off in the hospital**: nothing a child
-says in a hospital goes to a cloud provider. At fairs and in the lab, cloud mode is allowed for
-demonstrations with adults or with a parent present who was told. Nothing but the system prompt,
+by the operator, is shown on the chest display, and is **off wherever the place says so** (the
+children's hospital first): nothing a child says there goes to a cloud provider. At fairs, in
+schools and in the lab, cloud mode is allowed for demonstrations with adults or with a parent
+present who was told. Nothing but the system prompt,
 the conversation text and the usage counts ever goes to the provider: no audio, no names the
 operator knows, no location. The prompt tells the model not to ask for names, addresses, phone
 numbers or health history.
@@ -68,20 +70,24 @@ robot's network must therefore be its own (hotspot or a lab network), never a pu
 | cloud usage counts, no text | cost control | 1 month |
 | settings (voice, language, speed, threshold) | the operator's choices | until changed |
 
-### P5. The hospital setting
+### P5. Settings per place
 
-For the hospital partner, before the first visit: cloud mode disabled in the profile (not only
+Where the robot is used decides a few settings, and they live in a place overlay
+(`config/places/<place>.yaml` in `semubot_bringup`, chosen with `SEMUBOT_PLACE`, loaded after the
+robot profile), not in the operator's head. The children's hospital is the first such place and
+the strictest. For it, before the first visit: cloud mode disabled in the profile (not only
 switched off; `SEMUBOT_PLACE=hospital` loads `config/places/hospital.yaml` from `semubot_bringup`
 after the robot profile, and that file sets `cloud_enabled: false`), the conversation text
 logging off, the robot on its own network, a written note for the staff in Estonian saying what
 the robot keeps (nothing of what the child said; `docs/privaatsusteade.md`), and the ethics path
 for any recording the thesis might want (none planned). Children's audio is used for measurements
-only after that path exists, and then only with the hospital's and parents' consent.
+only after that path exists, and then only with the host's and parents' consent. A fair or a
+school needs no overlay today; the note and the own network apply everywhere.
 
 ## Consequences
 
 - Two small code changes in `semubot_brain`: the two text log lines move to debug level; a
-  profile key disables cloud mode for the hospital profile. Done in semubot_brain PR #6.
+  profile key disables cloud mode where a place overlay says so. Done in semubot_brain PR #6.
 - A place overlay in `semubot_bringup` that sets the key for the hospital, loaded by
   `deploy/start-brain.sh` after the profile when `SEMUBOT_PLACE` is set. Done in semubot_bringup
   PR #8 and here in 45523aa.
@@ -92,6 +98,7 @@ only after that path exists, and then only with the hospital's and parents' cons
 
 ## Open
 
-- Whether the hospital wants the robot to keep nothing at all, even the recording events.
+- Whether a host (the hospital first) wants the robot to keep nothing at all, even the recording
+  events.
 - Whether a cloud provider with a European data location would be acceptable for the fair
   setting; today the choice is between a US provider and local only.
