@@ -25,7 +25,8 @@ semubot-software/
 ├── deploy/                         install, update and roll back on a robot computer: units, udev rule, journal retention, env
 └── docs/
     └── operating-instructions      how to start, connect to and operate the robots: machines, IPs, services
-    └── adr                         architecture decision records (0001: the speech stack, 0002: speech data and privacy)
+    ├── adr                         architecture decision records (0001: the speech stack, 0002: speech data and privacy)
+    └── privaatsusteade.md          Estonian one-page note for the place the robot visits: what it hears, what it keeps
 ```
 
 V2 is the robot this workspace targets: Raspberry Pi 5 runs the ROS nodes, the STM32 board drives the motors, the NUC runs speech. V1 (old wheelbase driven from the Pi's GPIO) stays pinned but is not developed further.

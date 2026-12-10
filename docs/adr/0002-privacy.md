@@ -74,9 +74,9 @@ For the hospital partner, before the first visit: cloud mode disabled in the pro
 switched off; `SEMUBOT_PLACE=hospital` loads `config/places/hospital.yaml` from `semubot_bringup`
 after the robot profile, and that file sets `cloud_enabled: false`), the conversation text
 logging off, the robot on its own network, a written note for the staff in Estonian saying what
-the robot keeps (nothing of what the child said), and the ethics path for any recording the
-thesis might want (none planned). Children's audio is used for measurements only after that path
-exists, and then only with the hospital's and parents' consent.
+the robot keeps (nothing of what the child said; `docs/privaatsusteade.md`), and the ethics path
+for any recording the thesis might want (none planned). Children's audio is used for measurements
+only after that path exists, and then only with the hospital's and parents' consent.
 
 ## Consequences
 
